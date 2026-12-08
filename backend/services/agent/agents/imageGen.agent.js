@@ -7,13 +7,18 @@ import { deductCredits } from "../utils/deductCredits.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMP_DIR = path.join(__dirname, "..", "temp");
-
 const CF_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+
+// Removes accidental spaces and quotes from environment values
+const clean = (value = "") => value.trim().replace(/^["']|["']$/g, "").trim();
 
 export const imageAgent = async (state) => {
   try {
-    if (!process.env.CF_ACCOUNT_ID || !process.env.CF_API_TOKEN) {
-      throw new Error("CF_ACCOUNT_ID or CF_API_TOKEN is missing in .env");
+    const accountId = clean(process.env.CF_ACCOUNT_ID);
+    const apiToken = clean(process.env.CF_API_TOKEN);
+
+    if (!accountId || !apiToken) {
+      throw new Error("CF_ACCOUNT_ID or CF_API_TOKEN is missing");
     }
 
     await checkAgentLimit(state.userId, "image");
@@ -24,7 +29,6 @@ export const imageAgent = async (state) => {
 You are an expert AI image prompt engineer.
 Convert the user request into one detailed image prompt (2 sentences maximum).
 Return only the prompt.
-
 User Request:
 ${state.prompt}
 `);
@@ -36,11 +40,11 @@ ${state.prompt}
 
     // Generate the image with Cloudflare Workers AI
     const cfResponse = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/run/${CF_MODEL}`,
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${CF_MODEL}`,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.CF_API_TOKEN}`,
+          Authorization: `Bearer ${apiToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ prompt: enhancedPrompt, steps: 6 }),
@@ -59,20 +63,17 @@ ${state.prompt}
       throw new Error("No image returned: " + JSON.stringify(result).slice(0, 300));
     }
 
-    const imageBuffer = Buffer.from(b64, "base64");
-
-    // Save locally
-    if (!fs.existsSync(TEMP_DIR)) {
-      fs.mkdirSync(TEMP_DIR, { recursive: true });
-    }
-
+    // Save the image
+    fs.mkdirSync(TEMP_DIR, { recursive: true });
     const fileName = `image-${Date.now()}.jpg`;
-    fs.writeFileSync(path.join(TEMP_DIR, fileName), imageBuffer);
+    fs.writeFileSync(path.join(TEMP_DIR, fileName), Buffer.from(b64, "base64"));
 
     // Charge credits only after success
     await deductCredits(state.userId, "image");
 
-    const baseUrl = process.env.AGENT_PUBLIC_URL || "http://localhost:8003";
+    const baseUrl = (
+      clean(process.env.AGENT_PUBLIC_URL) || "http://localhost:8003"
+    ).replace(/\/+$/, "");
     const imageUrl = `${baseUrl}/files/${fileName}`;
 
     return {
@@ -86,7 +87,9 @@ ${state.prompt}
 `.trim(),
     };
   } catch (error) {
-    console.log("Image Agent Error:", error);
-    return { ...state, response: "❌ Failed to generate image." };
+    console.log("Image Agent Error:", error.message);
+
+    const details = process.env.SHOW_ERRORS === "true" ? ` ${error.message}` : "";
+    return { ...state, response: `❌ Failed to generate image.${details}` };
   }
 };
