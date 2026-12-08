@@ -1,23 +1,24 @@
 import { useEffect, useState } from "react";
-import { Plus, MessageSquare, Settings, LogOut, User, PenSquare, Menu, X, Coins, ConeIcon, CoinsIcon } from "lucide-react";
+import { Plus, MessageSquare, LogOut, User, PenSquare, Menu, X, CoinsIcon } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
-import { createConversation, getConversations } from "../features/conversation.api";
-import { addConversation, setConversations, setSelectedConversation } from "../redux/conversation.slice";
+import { getConversations } from "../features/conversation.api";
+import { setConversations, setSelectedConversation } from "../redux/conversation.slice";
 import { getMessages } from "../features/message.api";
 import { setArtifacts, setMessages } from "../redux/message.slice";
-  import BillingDrawer from "./BillingDrawer";
+import BillingDrawer from "./BillingDrawer";
 
 export default function Sidebar() {
-  const [hovered, setHovered]     = useState(null);
+  const [hovered, setHovered] = useState(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
- const [imageError,setImageError]=useState(false)
-  const { userData } = useSelector(state => state.user);
-  const { conversations, selectedConversation } = useSelector(state => state.conversation);
+  const [imageError, setImageError] = useState(false);
+  const [showBilling, setShowBilling] = useState(false);
+  const { userData } = useSelector((state) => state.user);
+  const { conversations, selectedConversation } = useSelector((state) => state.conversation);
   const dispatch = useDispatch();
-const [showBilling, setShowBilling] =useState(false);
+
   const logout = async () => {
     try {
       await api.get("/api/auth/logout");
@@ -51,101 +52,83 @@ const [showBilling, setShowBilling] =useState(false);
     dispatch(setSelectedConversation(conversation));
     const messages = await getMessages(conversation._id);
     dispatch(setMessages(messages));
-     dispatch(setArtifacts(messages.artifacts));
+    dispatch(setArtifacts(messages.artifacts));
   };
 
-  const PanelIcon = () => (
+  const panelIcon = (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <line x1="9" y1="3" x2="9" y2="21" />
     </svg>
   );
 
-  /* ── Collapsed rail — desktop only ── */
-  const CollapsedRail = () => (
-    <div className="hidden lg:flex flex-col items-center w-[56px] h-screen bg-[#0d0f14] border-r border-white/[0.06] py-4 gap-1 shrink-0">
-      <button
-        onClick={() => setCollapsed(false)}
-        className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer mb-1"
-      >
-        <PanelIcon />
-      </button>
+  const iconButton =
+    "items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer";
 
-      <button
-        onClick={handleCreateConversation}
-        className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
-      >
+  /* Collapsed rail (desktop only) */
+  const renderCollapsedRail = () => (
+    <div className="hidden lg:flex flex-col items-center w-[56px] h-[100dvh] bg-[#0d0f14] border-r border-white/[0.06] py-4 gap-1 shrink-0">
+      <button onClick={() => setCollapsed(false)} className={`flex ${iconButton} mb-1`}>
+        {panelIcon}
+      </button>
+      <button onClick={handleCreateConversation} className={`flex ${iconButton}`}>
         <Plus size={17} />
       </button>
 
-      <div className="flex-1 flex flex-col items-center gap-1 overflow-y-auto w-full px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mt-1">
-        {conversations.map((chat) => {
-          const isActive = selectedConversation?._id === chat._id;
-          return (
-            <button
-              key={chat._id}
-              onClick={() => handleSelectConversation(chat)}
-              title={chat.title}
-              className={`flex items-center justify-center w-9 h-9 rounded-xl transition-colors duration-150 border-none cursor-pointer
-                ${isActive ? "bg-indigo-500/15 text-indigo-400" : "bg-transparent text-slate-500 hover:bg-white/[0.05] hover:text-slate-300"}`}
-            >
-              <MessageSquare size={15} />
-            </button>
-          );
-        })}
+      <div className="flex-1 min-h-0 flex flex-col items-center gap-1 overflow-y-auto w-full px-2 mt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {conversations.map((chat) => (
+          <button
+            key={chat._id}
+            onClick={() => handleSelectConversation(chat)}
+            title={chat.title}
+            className={`flex shrink-0 items-center justify-center w-9 h-9 rounded-xl border-none cursor-pointer transition-colors duration-150 ${
+              selectedConversation?._id === chat._id
+                ? "bg-indigo-500/15 text-indigo-400"
+                : "bg-transparent text-slate-500 hover:bg-white/[0.05] hover:text-slate-300"
+            }`}
+          >
+            <MessageSquare size={15} />
+          </button>
+        ))}
       </div>
 
-      <div className="mt-auto">
-        {userData && (
-          <div className="relative">
-            {userData.avatar
-              ? <img src={userData.avatar} alt={userData.name} className="w-8 h-8 rounded-[8px] object-cover border-2 border-indigo-500/25" />
-              : <div className="w-8 h-8 rounded-[8px] bg-white/[0.06] flex items-center justify-center"><User size={14} className="text-slate-400" /></div>
-            }
-            <span className="absolute -bottom-px -right-px w-2 h-2 bg-green-500 rounded-full border-[1.5px] border-[#0d0f14] block" />
-          </div>
-        )}
-      </div>
+      {userData && (
+        <div className="relative shrink-0 mt-auto">
+          {userData.avatar && !imageError ? (
+            <img src={userData.avatar} alt={userData.name} onError={() => setImageError(true)} className="w-8 h-8 rounded-[8px] object-cover border-2 border-indigo-500/25" />
+          ) : (
+            <div className="w-8 h-8 rounded-[8px] bg-white/[0.06] flex items-center justify-center">
+              <User size={14} className="text-slate-400" />
+            </div>
+          )}
+          <span className="absolute -bottom-px -right-px w-2 h-2 bg-green-500 rounded-full border-[1.5px] border-[#0d0f14] block" />
+        </div>
+      )}
     </div>
   );
 
-  /* ── Full sidebar content ── */
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full">
-
+  /* Full sidebar content */
+  const renderSidebarContent = () => (
+    <div className="flex flex-col h-full min-h-0 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/[0.06]">
-        {/* Desktop collapse */}
-        <button
-          onClick={() => setCollapsed(true)}
-          className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
-        >
-          <PanelIcon />
+      <div className="shrink-0 flex items-center gap-2.5 px-4 py-4 border-b border-white/[0.06]">
+        <button onClick={() => setCollapsed(true)} className={`hidden lg:flex ${iconButton}`}>
+          {panelIcon}
         </button>
-
-        {/* Mobile close */}
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
-        >
+        <button onClick={() => setMobileOpen(false)} className={`flex lg:hidden ${iconButton}`}>
           <X size={15} />
         </button>
-
         <span className="text-[16px] font-semibold text-slate-100 tracking-tight flex-1">CortexAI</span>
-
         <span className="text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide">
-         {userData?.plan ?? "pro"}
+          {userData?.plan || "Free"}
         </span>
-
-        <button
-          onClick={handleCreateConversation}
-          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
-        >
+        <button onClick={handleCreateConversation} className={`flex ${iconButton}`}>
           <PenSquare size={14} />
         </button>
       </div>
 
       {/* New Chat */}
-      <div className="px-4 pt-4 pb-1">
+      <div className="shrink-0 px-4 pt-4 pb-1">
         <button
           onClick={handleCreateConversation}
           className="w-full flex items-center justify-center gap-2 text-sm font-medium text-white bg-gradient-to-br from-indigo-500 to-violet-700 rounded-xl py-[10px] border-none cursor-pointer hover:opacity-90 transition-opacity duration-150"
@@ -155,43 +138,30 @@ const [showBilling, setShowBilling] =useState(false);
         </button>
       </div>
 
-      {
-        conversations.length==0? (
-        
-            <div className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
-                 No recent conversations
-            </div>
-          )
-        :
-        (
-             
- <p className="px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
-        Recents
+      <p className="shrink-0 px-5 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-widest text-slate-600">
+        {conversations.length === 0 ? "No recent conversations" : "Recents"}
       </p>
 
-        )
-      }
-
-      {/* Section label */}
-     
-      {/* Chat list */}
-      <div className="flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Chat list: only this part scrolls */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-2.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {conversations.map((chat) => {
           const isActive = selectedConversation?._id === chat._id;
-          const isHov    = hovered === chat._id;
+          const isHovered = hovered === chat._id;
           return (
             <div
               key={chat._id}
               onClick={() => handleSelectConversation(chat)}
               onMouseEnter={() => setHovered(chat._id)}
               onMouseLeave={() => setHovered(null)}
-              className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150
-                ${isActive ? "bg-indigo-500/10 border-indigo-500/[0.18]"
-                : isHov   ? "bg-white/[0.05] border-transparent"
-                :            "bg-transparent border-transparent"}`}
+              className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150 ${
+                isActive
+                  ? "bg-indigo-500/10 border-indigo-500/[0.18]"
+                  : isHovered
+                  ? "bg-white/[0.05] border-transparent"
+                  : "bg-transparent border-transparent"
+              }`}
             >
-              <div className={`flex items-center justify-center shrink-0 w-[28px] h-[28px] rounded-lg transition-colors duration-150
-                ${isActive ? "bg-indigo-500/15 text-indigo-400" : "bg-white/[0.05] text-slate-500"}`}>
+              <div className={`flex items-center justify-center shrink-0 w-[28px] h-[28px] rounded-lg ${isActive ? "bg-indigo-500/15 text-indigo-400" : "bg-white/[0.05] text-slate-500"}`}>
                 <MessageSquare size={13} />
               </div>
               <p className={`text-[13px] font-medium truncate ${isActive ? "text-slate-100" : "text-slate-300"}`}>
@@ -202,28 +172,18 @@ const [showBilling, setShowBilling] =useState(false);
         })}
       </div>
 
-      {/* Divider */}
-      <div className="mx-2.5 h-px bg-white/[0.06]" />
-
-      {/* Footer */}
-      <div className="px-3.5 py-3.5">
+      {/* Footer: always visible */}
+      <div className="shrink-0 border-t border-white/[0.06] px-3.5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
         {userData ? (
-          <div className="flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150">
+          <div className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150">
             <div className="relative shrink-0">
-              {
-  !userData?.avatar || imageError ? (
-    <div className="w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
-      <User size={15} className="text-slate-400" />
-    </div>
-  ) : (
-    <img
-      src={userData.avatar}
-      alt={userData.name}
-      className="w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25"
-      onError={() => setImageError(true)}
-    />
-  )
-}
+              {userData.avatar && !imageError ? (
+                <img src={userData.avatar} alt={userData.name} onError={() => setImageError(true)} className="w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25" />
+              ) : (
+                <div className="w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
+                  <User size={15} className="text-slate-400" />
+                </div>
+              )}
               <span className="absolute -bottom-px -right-px w-[9px] h-[9px] bg-green-500 rounded-full border-2 border-[#0d0f14] block" />
             </div>
             <div className="flex-1 min-w-0">
@@ -232,68 +192,55 @@ const [showBilling, setShowBilling] =useState(false);
             </div>
             <div className="flex gap-1">
               <button
-    onClick={() => setShowBilling(true)}
-    className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150"
->
-    <CoinsIcon size={16}/>
-</button>
-              <button onClick={logout} className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150">
+                onClick={() => {
+                  setMobileOpen(false);
+                  setShowBilling(true);
+                }}
+                className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08]"
+              >
+                <CoinsIcon size={16} />
+              </button>
+              <button onClick={logout} className="flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-slate-500 cursor-pointer hover:bg-white/[0.08] hover:text-slate-300">
                 <LogOut size={14} />
               </button>
             </div>
           </div>
         ) : (
-          <div className="px-1">
-            <button className="w-full flex items-center justify-center gap-2 text-sm font-medium text-slate-200 bg-white/[0.05] border border-white/[0.08] rounded-xl py-[11px] cursor-pointer hover:bg-white/[0.08] transition-colors duration-150">
-              Login
-            </button>
-          </div>
+          <button className="w-full flex items-center justify-center gap-2 text-sm font-medium text-slate-200 bg-white/[0.05] border border-white/[0.08] rounded-xl py-[11px] cursor-pointer hover:bg-white/[0.08]">
+            Login
+          </button>
         )}
       </div>
-
     </div>
   );
 
-  if (collapsed) return <CollapsedRail />;
+  if (collapsed) return renderCollapsedRail();
 
   return (
     <>
-      {/* ── Mobile hamburger ── */}
+      {/* Mobile menu button */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-3.5 left-4 z-50 flex items-center justify-center w-8 h-8 rounded-lg bg-[#0d0f14] border border-white/[0.06] text-slate-400 hover:text-slate-200 transition-colors duration-150 cursor-pointer"
+        className="lg:hidden fixed top-3.5 left-4 z-50 flex items-center justify-center w-8 h-8 rounded-lg bg-[#0d0f14] border border-white/[0.06] text-slate-400 hover:text-slate-200 cursor-pointer"
       >
         <Menu size={16} />
       </button>
 
-      {/* ── Mobile backdrop ── */}
+      {/* Mobile backdrop */}
       {mobileOpen && (
-        <div
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-        />
+        <div onClick={() => setMobileOpen(false)} className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm" />
       )}
 
-      {/* ── Sidebar panel ── */}
-      <div className={`
-        fixed lg:static inset-y-0 left-0 z-50
-        w-[270px] h-screen shrink-0
-        bg-[#0d0f14] border-r border-white/[0.06]
-        transition-transform duration-250
-        ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-      `}>
-        <SidebarContent />
+      {/* Sidebar panel */}
+      <div
+        className={`fixed lg:static top-0 left-0 z-50 w-[270px] h-[100dvh] shrink-0 bg-[#0d0f14] border-r border-white/[0.06] transition-transform duration-300 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
+        {renderSidebarContent()}
       </div>
 
-<BillingDrawer
-
-    open={showBilling}
-
-    onClose={()=>
-        setShowBilling(false)
-    }
-
-/>
+      <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
     </>
   );
 }
