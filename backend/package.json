@@ -1,0 +1,35 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n gateway,auth,chat,agent,billing -c cyan,green,yellow,magenta,blue \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:chat\" \"npm:dev:agent\" \"npm:dev:billing\"",
+    "dev:gateway": "cd gateway && nodemon index.js",
+    "dev:auth": "cd services/auth && nodemon index.js",
+    "dev:chat": "cd services/chat && nodemon index.js",
+    "dev:agent": "cd services/agent && nodemon index.js",
+    "dev:billing": "cd services/billing && nodemon index.js",
+    "start": "concurrently \"node gateway/index.js\" \"node services/auth/index.js\" \"node services/chat/index.js\" \"node services/agent/index.js\" \"node services/billing/index.js\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@huggingface/inference": "^4.14.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "express-http-proxy": "^2.1.2",
+    "helmet": "^8.3.0",
+    "ioredis": "^5.11.1",
+    "morgan": "^1.12.1"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "nodemon": "^3.1.14"
+  }
+}
