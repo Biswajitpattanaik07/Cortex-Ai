@@ -1,9 +1,9 @@
 import { Link, NavLink } from "react-router-dom";
 
 // Change these to your own details
-const EMAIL = "your-email@example.com";
+const EMAIL = "pattanaikbiswajit07@gmail.com";
 const GITHUB = "https://github.com/Biswajitpattanaik07";
-const LINKEDIN = "https://www.linkedin.com/in/your-username";
+const LINKEDIN = "https://www.linkedin.com/in/biswajit-pattanaik-3586b82b3";
 
 const ext = (url) => (
   <a href={url} target="_blank" rel="noreferrer" style={{ color: "#e8c766" }}>{url}</a>
