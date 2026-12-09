@@ -1,30 +1,44 @@
 import { useEffect, useState } from "react";
 
-const nodes = [[100,20],[169,60],[169,140],[100,180],[31,140],[31,60]];
+// Points spread evenly on a sphere (the "AI brain")
+const dots = Array.from({ length: 90 }, (_, i) => {
+  const lat = (Math.asin(-1 + (2 * i + 1) / 90) * 180) / Math.PI;
+  const lon = (i * 137.5) % 360;
+  return `rotateY(${lon}deg) rotateX(${lat}deg) translateZ(100px)`;
+});
+
+const faces = [
+  "rotateY(0deg)", "rotateY(90deg)", "rotateY(180deg)",
+  "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-90deg)",
+];
 
 const css = `
 .pl { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 22px;
-  background: radial-gradient(circle at 50% 42%, #1e1b4b, #0d0f14 60%);
-  transition: opacity .6s, transform .6s, visibility .6s; }
-.pl.hide { opacity: 0; visibility: hidden; transform: scale(1.08); }
-.pl svg { width: 180px; height: 180px; overflow: visible;
-  filter: drop-shadow(0 0 10px #6366f1); }
-.pl line, .pl polygon { stroke: #818cf8; stroke-width: 1.5; fill: none;
-  stroke-dasharray: 100; animation: draw 1.6s ease-in-out infinite alternate; }
-.pl .node { fill: #c4b5fd; animation: blink 1.2s ease-in-out infinite; }
-.pl .core { fill: #7c3aed; transform-origin: center; animation: beat 1.2s ease-in-out infinite; }
-.pl h1 { margin: 0; font-size: 28px; font-weight: 700; color: transparent;
-  background: linear-gradient(90deg, #818cf8, #fff, #a78bfa, #818cf8) 0 / 300%;
-  -webkit-background-clip: text; background-clip: text; animation: shine 2.4s linear infinite; }
-.pl-bar { width: 180px; height: 4px; border-radius: 4px; background: #ffffff14; overflow: hidden; }
-.pl-bar div { height: 100%; background: linear-gradient(90deg, #6366f1, #c084fc);
-  transform-origin: left; animation: fill 2.4s ease-out forwards; }
-@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes blink { 50% { opacity: .25; } }
-@keyframes beat { 50% { transform: scale(1.35); } }
-@keyframes shine { to { background-position: 300%; } }
-@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  align-items: center; justify-content: center; gap: 70px; overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #241a5e, #07071a 65%);
+  transition: opacity .7s, transform .7s, visibility .7s; }
+.pl.hide { opacity: 0; visibility: hidden; transform: scale(1.6); }
+.pl-scene { width: 240px; height: 240px; perspective: 700px; }
+.pl-scene div, .pl-scene i { position: absolute; transform-style: preserve-3d; }
+.pl-world { inset: 0; animation: pl-world 7s linear infinite; }
+.pl-dot { left: 117px; top: 117px; width: 6px; height: 6px; border-radius: 50%;
+  background: #a5b4fc; box-shadow: 0 0 8px #818cf8; }
+.pl-cube { left: 90px; top: 90px; width: 60px; height: 60px;
+  animation: pl-cube 2.4s linear infinite; }
+.pl-cube i { inset: 0; border: 1px solid #e9d5ff; background: #7c3aed66;
+  box-shadow: inset 0 0 18px #c084fc; }
+.pl-ring { inset: -20px; border-radius: 50%; border: 2px solid transparent;
+  border-top-color: #22d3ee; border-bottom-color: #c084fc;
+  animation: pl-ring 2s linear infinite; }
+.pl h1 { margin: 0; font-size: 34px; font-weight: 800; color: #fff;
+  text-shadow: 0 1px #818cf8, 0 2px #6366f1, 0 3px #4f46e5, 0 4px #4338ca,
+  0 10px 24px #6366f1; animation: pl-float 2s ease-in-out infinite; }
+@keyframes pl-world { from { transform: rotateX(-18deg) rotateY(0); }
+  to { transform: rotateX(-18deg) rotateY(360deg); } }
+@keyframes pl-cube { to { transform: rotateX(360deg) rotateY(-360deg); } }
+@keyframes pl-ring { from { transform: rotateX(72deg) rotateZ(0); }
+  to { transform: rotateX(72deg) rotateZ(360deg); } }
+@keyframes pl-float { 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .pl * { animation: none !important; } }
 `;
 
@@ -32,27 +46,27 @@ export default function Preloader() {
   const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setHide(true), 2600);
+    const timer = setTimeout(() => setHide(true), 3000);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <div className={`pl ${hide ? "hide" : ""}`} aria-hidden={hide}>
       <style>{css}</style>
-      <svg viewBox="0 0 200 200">
-        <polygon points={nodes.join(" ")} pathLength="100" />
-        {nodes.map(([x, y], i) => (
-          <g key={i}>
-            <line x1="100" y1="100" x2={x} y2={y} pathLength="100"
-              style={{ animationDelay: `${i * 0.15}s` }} />
-            <circle className="node" cx={x} cy={y} r="7"
-              style={{ animationDelay: `${i * 0.2}s` }} />
-          </g>
-        ))}
-        <circle className="core" cx="100" cy="100" r="16" />
-      </svg>
+      <div className="pl-scene">
+        <div className="pl-world">
+          {dots.map((transform, i) => (
+            <i key={i} className="pl-dot" style={{ transform }} />
+          ))}
+          <div className="pl-cube">
+            {faces.map((f) => (
+              <i key={f} style={{ transform: `${f} translateZ(30px)` }} />
+            ))}
+          </div>
+        </div>
+        <div className="pl-ring" />
+      </div>
       <h1>CortexAI</h1>
-      <div className="pl-bar"><div /></div>
     </div>
   );
 }
