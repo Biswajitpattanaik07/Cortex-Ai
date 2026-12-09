@@ -1,25 +1,48 @@
+import { useState } from "react"
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom"
 import Home from './pages/Home'
 import useCurrentUser from './hooks/useCurrentUser'
 import { Terms, Privacy, Developer } from './pages/LegalPages'
 
-const navCss = `
-.pill { position: fixed; top: 10px; left: 50%; translate: -50% 0; z-index: 40;
-  display: flex; gap: 4px; padding: 5px; white-space: nowrap; border-radius: 99px;
-  border: 1.5px solid transparent;
-  background: linear-gradient(#111118, #111118) padding-box,
-    linear-gradient(90deg, #22d3ee, #818cf8, #e879f9, #22d3ee) border-box;
-  background-size: 100% 100%, 300% 100%;
-  box-shadow: 0 8px 30px #6366f166;
-  animation: pill-glow 4s linear infinite, pill-in .8s ease both; }
-.pill a { padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
-  color: #e5e7eb; transition: .25s; }
-.pill a:hover { color: #fff; transform: translateY(-2px);
-  background: linear-gradient(90deg, #6366f1, #a855f7); box-shadow: 0 4px 16px #a855f7aa; }
-@media (max-width: 700px) { .pill { top: 58px; } .pill a { padding: 5px 8px; font-size: 11px; } }
-@keyframes pill-glow { to { background-position: 0 0, 300% 0; } }
-@keyframes pill-in { from { opacity: 0; transform: translateY(-20px); } }
+const menuCss = `
+.mn-btn { position: fixed; top: 10px; right: 12px; z-index: 42; width: 38px; height: 38px;
+  border-radius: 12px; border: 1px solid #ffffff14; background: #17181f; color: #e5e7eb;
+  font-size: 20px; cursor: pointer; }
+.mn-back { position: fixed; inset: 0; z-index: 40; background: #00000066; }
+.mn { position: fixed; top: 56px; right: 12px; z-index: 41; width: min(250px, 80vw);
+  padding: 6px; border-radius: 18px; background: #1a1b23f2; backdrop-filter: blur(20px);
+  border: 1px solid #ffffff17; box-shadow: 0 20px 50px #000000aa;
+  transform-origin: top right; animation: mn-in .2s ease both; }
+.mn a { display: block; padding: 12px 14px; border-radius: 12px; color: #f3f4f6;
+  font-size: 14px; font-weight: 500; }
+.mn a:hover, .mn a:active { background: #ffffff12; }
+.mn small { display: block; margin-top: 2px; color: #8b8d98; font-weight: 400; }
+@keyframes mn-in { from { opacity: 0; transform: scale(.92) translateY(-6px); } }
 `
+
+function Menu() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <style>{menuCss}</style>
+      <button className="mn-btn" aria-label="More options" aria-expanded={open}
+        onClick={() => setOpen(!open)}>
+        {open ? "✕" : "⋯"}
+      </button>
+      {open && (
+        <>
+          <div className="mn-back" onClick={() => setOpen(false)} />
+          <nav className="mn">
+            <Link to="/terms">Terms<small>Rules for using CortexAI</small></Link>
+            <Link to="/privacy">Privacy<small>How your data is used</small></Link>
+            <Link to="/developer">Developer<small>About Biswajit</small></Link>
+          </nav>
+        </>
+      )}
+    </>
+  )
+}
 
 function App() {
   useCurrentUser()
@@ -27,17 +50,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path='/' element={
-          <>
-            <Home />
-            <style>{navCss}</style>
-            <nav className="pill">
-              <Link to="/terms">📜 Terms</Link>
-              <Link to="/privacy">🔒 Privacy</Link>
-              <Link to="/developer">👨‍💻 Developer</Link>
-            </nav>
-          </>
-        } />
+        <Route path='/' element={<><Home /><Menu /></>} />
         <Route path='/terms' element={<Terms />} />
         <Route path='/privacy' element={<Privacy />} />
         <Route path='/developer' element={<Developer />} />
