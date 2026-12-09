@@ -6,7 +6,7 @@ const GITHUB = "https://github.com/Biswajitpattanaik07";
 const LINKEDIN = "https://www.linkedin.com/in/your-username";
 
 const ext = (url) => (
-  <a href={url} target="_blank" rel="noreferrer" style={{ color: "#a5b4fc" }}>{url}</a>
+  <a href={url} target="_blank" rel="noreferrer" style={{ color: "#e8c766" }}>{url}</a>
 );
 
 const css = `
@@ -27,6 +27,23 @@ const css = `
 .lg h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
 .lg p { margin: 0; color: #a1a1a6; line-height: 1.7; }
 @keyframes lg-in { from { opacity: 0; transform: translateY(16px); } }
+
+.lg { background: radial-gradient(ellipse at top, #2a1f08, #0a0805 55%) #0a0805; color: #f7f1e1; }
+.lg header { background: #0a0805cc; border-bottom: 1px solid #d4af3740; }
+.lg header > a { color: #e8c766; }
+.lg nav { background: #17120a; border: 1px solid #d4af3740; }
+.lg nav a { color: #cbbd94; }
+.lg nav a.active { background: linear-gradient(135deg, #f9e7a8, #c9971f); color: #1a1204; }
+.lg h1 { background: linear-gradient(100deg, #b8860b, #fff3c4, #d4af37, #fff3c4, #b8860b) 0 / 250%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: lg-shine 6s linear infinite; }
+.lg section { background: linear-gradient(145deg, #1a140a, #100d08); border: 1px solid #d4af3733;
+  box-shadow: 0 10px 30px #00000080; transition: transform .3s, border-color .3s, box-shadow .3s; }
+.lg section:hover { transform: translateY(-4px); border-color: #d4af37;
+  box-shadow: 0 12px 34px #d4af3733; }
+.lg h2 { color: #e8c766; }
+.lg p { color: #cfc6ad; }
+@keyframes lg-shine { to { background-position: 250%; } }
 `;
 
 function Page({ title, sections }) {
