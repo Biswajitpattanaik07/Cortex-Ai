@@ -1,9 +1,11 @@
 import { Link, NavLink } from "react-router-dom";
+import DeveloperCard from "../components/DeveloperCard";
 
 // Change these to your own details
 const EMAIL = "pattanaikbiswajit07@gmail.com";
 const GITHUB = "https://github.com/Biswajitpattanaik07";
 const LINKEDIN = "https://www.linkedin.com/in/biswajit-pattanaik-3586b82b3";
+const PHOTO = "/developer.jpg"; // put your photo in frontend/public/developer.jpg
 
 const ext = (url) => (
   <a href={url} target="_blank" rel="noreferrer" style={{ color: "#e8c766" }}>{url}</a>
@@ -46,7 +48,7 @@ const css = `
 @keyframes lg-shine { to { background-position: 250%; } }
 `;
 
-function Page({ title, sections }) {
+function Page({ title, sections, subtitle = "Last updated: December 2026", children }) {
   return (
     <div className="lg">
       <style>{css}</style>
@@ -60,7 +62,8 @@ function Page({ title, sections }) {
       </header>
       <main key={title}>
         <h1>{title}</h1>
-        <p style={{ marginBottom: 36 }}>Last updated: December 2026</p>
+        <p style={{ marginBottom: 36 }}>{subtitle}</p>
+        {children}
         {sections.map(([heading, text]) => (
           <section key={heading}>
             <h2>{heading}</h2>
@@ -104,12 +107,10 @@ export const Privacy = () => (
 );
 
 export const Developer = () => (
-  <Page title="Developer" sections={[
-    ["Name", "Biswajit Pattanaik"],
+  <Page title="Developer" subtitle="The person behind CortexAI" sections={[
     ["Project", "CortexAI, an AI assistant for chat, coding, PDF, PPT, images and search."],
     ["Built with", "React, Vite, Node.js, Express, MongoDB, Redis and Firebase."],
-    ["LinkedIn", ext(LINKEDIN)],
-    ["GitHub", ext(GITHUB)],
-    ["Email", EMAIL],
-  ]} />
+  ]}>
+    <DeveloperCard photo={PHOTO} email={EMAIL} linkedin={LINKEDIN} github={GITHUB} />
+  </Page>
 );
