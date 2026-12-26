@@ -12,7 +12,24 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 app.use(express.json());
 
-const port = process.env.PORT;
+const port = process.env.PORT || 8003;
+
+// Start connecting to the database right away
+const dbReady = Promise.resolve(connectDB());
+dbReady.catch((err) => console.error("DB connection failed:", err));
+
+// Quick check that does not need the database (good for Render health checks)
+app.get("/health", (req, res) => res.json({ status: "ok" }));
+
+// Every other request waits until the database is connected
+app.use(async (req, res, next) => {
+  try {
+    await dbReady;
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Serve generated PDF files from the temp folder
 app.use("/files", express.static(path.join(__dirname, "temp")));
@@ -33,6 +50,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(port, () => {
-  connectDB();
   console.log(`agent service running on ${port}`);
 });
