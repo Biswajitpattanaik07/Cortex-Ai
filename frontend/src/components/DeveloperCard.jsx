@@ -5,49 +5,49 @@
 import { useState } from "react";
 
 // Class names start with "dv-" so they cannot clash with other styles.
-// Colours adapted to the black and gold theme of the Developer page.
+// Colours adapted to the dark and violet theme of the CortexAI app.
 const css = `
 .dv-wrap { display: flex; justify-content: center; margin: 4px 0 34px; }
 .dv-card { position: relative; width: min(360px, 100%); padding: 2rem; border-radius: 24px;
-  background: linear-gradient(160deg, #1d1609, #0e0a04); border: 1px solid #d4af3755;
-  box-shadow: 0 24px 60px #000000b3, 0 0 50px #d4af3724, inset 0 1px 0 #ffffff12;
+  background: linear-gradient(160deg, #181b26, #0f1117); border: 1px solid #ffffff17;
+  box-shadow: 0 24px 60px #000000a6, 0 0 60px #6a5cff2e, inset 0 1px 0 #ffffff12;
   transform: perspective(1000px); transform-style: preserve-3d;
   animation: dv-rise .8s cubic-bezier(.2, .9, .3, 1) both; transition: transform .35s, box-shadow .35s; }
 .dv-card:hover { transform: perspective(1000px) translateY(-6px);
-  box-shadow: 0 30px 70px #000000cc, 0 0 70px #d4af3740, inset 0 1px 0 #ffffff1a; }
-.dv-image { width: 108px; height: 108px; border-radius: 50%; background-color: #1d1609;
-  margin: 0 auto 1.1rem; overflow: hidden; border: 3px solid #f4d982;
-  box-shadow: 0 0 0 5px #d4af3730, 0 8px 24px #000000aa; display: flex; align-items: center;
+  box-shadow: 0 30px 70px #000000c4, 0 0 80px #6a5cff4d, inset 0 1px 0 #ffffff1a; }
+.dv-image { width: 108px; height: 108px; border-radius: 50%; background-color: #181b26;
+  margin: 0 auto 1.1rem; overflow: hidden; border: 3px solid #ffffff;
+  box-shadow: 0 0 0 5px #8b5cf640, 0 8px 24px #000000aa; display: flex; align-items: center;
   justify-content: center; }
 .dv-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dv-image::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100px;
-  background: linear-gradient(135deg, #6b4e0c, #c9971f 55%, #f4d982); border-radius: 24px 24px 0 0;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #a855f7); border-radius: 24px 24px 0 0;
   z-index: -1; }
 .dv-info { text-align: left; margin-bottom: 1.4rem; }
 .dv-name { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.25rem; color: transparent;
-  background: linear-gradient(100deg, #f4d982, #fff3c4, #d4af37); -webkit-background-clip: text;
+  background: linear-gradient(100deg, #ffffff, #c4b5fd); -webkit-background-clip: text;
   background-clip: text; }
-.dv-title { font-size: 0.92rem; color: #d4af37; margin-bottom: 0.6rem; font-weight: 500; }
-.dv-bio { font-size: 0.88rem; color: #c4bba2; line-height: 1.55; }
+.dv-title { font-size: 0.92rem; color: #a78bfa; margin-bottom: 0.6rem; font-weight: 500; }
+.dv-bio { font-size: 0.88rem; color: #9ca3af; line-height: 1.55; }
 .dv-social { display: flex; gap: 0.6rem; margin-bottom: 1.4rem; }
-.dv-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #d4af3744;
-  background: #261d0c; cursor: pointer; transition: all 0.2s ease; display: flex;
+.dv-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #ffffff17;
+  background: #1a1d29; cursor: pointer; transition: all 0.2s ease; display: flex;
   align-items: center; justify-content: center; }
-.dv-btn:hover { background: #3a2c10; border-color: #f4d982; transform: translateY(-6px);
-  box-shadow: 0 8px 20px #d4af3740; }
-.dv-btn svg { width: 20px; height: 20px; fill: #e8c766; transition: all 0.2s ease; }
-.dv-btn:hover svg { fill: #fff3c4; }
+.dv-btn:hover { background: #232738; border-color: #8b5cf6; transform: translateY(-6px);
+  box-shadow: 0 8px 20px #6a5cff4d; }
+.dv-btn svg { width: 20px; height: 20px; fill: #c4b5fd; transition: all 0.2s ease; }
+.dv-btn:hover svg { fill: #ffffff; }
 .dv-cta { display: block; width: 100%; padding: 0.85rem; border: none; border-radius: 12px;
-  background: linear-gradient(135deg, #f9e7a8, #c9971f); color: #1a1204; font-weight: 700;
+  background: linear-gradient(135deg, #6a5cff, #9b4dff); color: #ffffff; font-weight: 600;
   font-size: 1rem; text-align: center; text-decoration: none; cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, filter 0.2s; }
-.dv-cta:hover { transform: translateY(-2px); filter: brightness(1.08);
-  box-shadow: 0 10px 24px #d4af3755; }
+.dv-cta:hover { transform: translateY(-2px); filter: brightness(1.1);
+  box-shadow: 0 10px 24px #6a5cff66; }
 .dv-stats { display: flex; justify-content: space-between; margin-top: 1.2rem; padding-top: 1.1rem;
-  border-top: 1px solid #d4af3733; }
+  border-top: 1px solid #ffffff14; }
 .dv-stat { text-align: center; }
-.dv-value { font-weight: 700; font-size: 1.05rem; color: #fff3c4; }
-.dv-label { font-size: 0.78rem; color: #a89f86; }
+.dv-value { font-weight: 700; font-size: 1.05rem; color: #ffffff; }
+.dv-label { font-size: 0.78rem; color: #8b91a0; }
 @keyframes dv-rise { from { opacity: 0; transform: perspective(1000px) translateY(30px) rotateX(12deg); } }
 @media (prefers-reduced-motion: reduce) { .dv-card { animation: none; } }
 `;
