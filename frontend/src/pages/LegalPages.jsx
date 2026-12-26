@@ -8,7 +8,7 @@ const LINKEDIN = "https://www.linkedin.com/in/biswajit-pattanaik-3586b82b3";
 const PHOTO = "/developer.jpg"; // put your photo in frontend/public/developer.jpg
 
 const ext = (url) => (
-  <a href={url} target="_blank" rel="noreferrer" style={{ color: "#e8c766" }}>{url}</a>
+  <a href={url} target="_blank" rel="noreferrer" style={{ color: "#a78bfa" }}>{url}</a>
 );
 
 const css = `
@@ -30,21 +30,21 @@ const css = `
 .lg p { margin: 0; color: #a1a1a6; line-height: 1.7; }
 @keyframes lg-in { from { opacity: 0; transform: translateY(16px); } }
 
-.lg { background: radial-gradient(ellipse at top, #2a1f08, #0a0805 55%) #0a0805; color: #f7f1e1; }
-.lg header { background: #0a0805cc; border-bottom: 1px solid #d4af3740; }
-.lg header > a { color: #e8c766; }
-.lg nav { background: #17120a; border: 1px solid #d4af3740; }
-.lg nav a { color: #cbbd94; }
-.lg nav a.active { background: linear-gradient(135deg, #f9e7a8, #c9971f); color: #1a1204; }
-.lg h1 { background: linear-gradient(100deg, #b8860b, #fff3c4, #d4af37, #fff3c4, #b8860b) 0 / 250%;
+.lg { background: #0d0f14; color: #e5e7eb; }
+.lg header { background: #0d0f14d9; border-bottom: 1px solid #ffffff12; }
+.lg header > a { color: #ffffff; }
+.lg nav { background: #151821; border: 1px solid #ffffff12; }
+.lg nav a { color: #9ca3af; }
+.lg nav a.active { background: linear-gradient(135deg, #6a5cff, #9b4dff); color: #ffffff; }
+.lg h1 { background: linear-gradient(100deg, #ffffff, #c4b5fd, #ffffff) 0 / 250%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: lg-shine 6s linear infinite; }
-.lg section { background: linear-gradient(145deg, #1a140a, #100d08); border: 1px solid #d4af3733;
-  box-shadow: 0 10px 30px #00000080; transition: transform .3s, border-color .3s, box-shadow .3s; }
-.lg section:hover { transform: translateY(-4px); border-color: #d4af37;
-  box-shadow: 0 12px 34px #d4af3733; }
-.lg h2 { color: #e8c766; }
-.lg p { color: #cfc6ad; }
+.lg section { background: #12141b; border: 1px solid #ffffff12; box-shadow: none;
+  transition: transform .3s, border-color .3s, box-shadow .3s; }
+.lg section:hover { transform: translateY(-4px); border-color: #6a5cff80;
+  box-shadow: 0 12px 34px #6a5cff2e; }
+.lg h2 { color: #c4b5fd; }
+.lg p { color: #9ca3af; }
 @keyframes lg-shine { to { background-position: 250%; } }
 `;
 
